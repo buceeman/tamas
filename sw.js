@@ -1,10 +1,11 @@
 // Tamás Evangéliuma — Service Worker for Offline PWA Support
-const CACHE_VERSION = 'tamas-pwa-v1';
+const CACHE_VERSION = 'tamas-pwa-v2';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
   './reader.js',
+  './daily-message.js',
   './book.json',
   './manifest.webmanifest',
   './assets/icon-192.png',
@@ -76,4 +77,27 @@ self.addEventListener('fetch', (event) => {
       })
     );
   }
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const sectionId = event.notification.data && event.notification.data.sectionId;
+  const targetUrl = sectionId ? `./#${sectionId}` : './';
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ('focus' in client) {
+          client.focus();
+          if (sectionId && 'navigate' in client) {
+            client.navigate(targetUrl).catch(() => {});
+          }
+          return;
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+    })
+  );
 });
