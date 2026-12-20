@@ -410,6 +410,22 @@ html, body {
   html, body, .book-stage {
     background: var(--book-paper) !important;
     padding: 0 !important;
+    display: block !important;
+  }
+  [data-book-section].hidden {
+    display: block !important;
+  }
+  .book-cover.hidden {
+    display: flex !important;
+  }
+  [data-book-section] {
+    break-after: page;
+    page-break-after: always;
+    margin: 0 auto !important;
+  }
+  [data-book-section]:last-of-type {
+    break-after: auto;
+    page-break-after: auto;
   }
   .book-page {
     box-shadow: none !important;

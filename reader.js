@@ -71,11 +71,38 @@
     document.documentElement.style.setProperty('--book-font-size', Math.round(base * state.fontScale) + 'px');
   }
 
+  function savePreferences() {
+    try {
+      localStorage.setItem('luminabook_prefs', JSON.stringify({
+        fontScale: state.fontScale,
+        nightMode: state.nightMode
+      }));
+    } catch (_) {}
+  }
+
+  function loadPreferences() {
+    try {
+      const raw = localStorage.getItem('luminabook_prefs');
+      if (!raw) return;
+      const prefs = JSON.parse(raw);
+      if (typeof prefs.fontScale === 'number' && prefs.fontScale >= 0.8 && prefs.fontScale <= 1.4) {
+        state.fontScale = prefs.fontScale;
+      }
+      if (typeof prefs.nightMode === 'boolean') {
+        state.nightMode = prefs.nightMode;
+      }
+    } catch (_) {}
+  }
+
   async function init() {
     try {
       const res = await fetch('./book.json');
       if (res.ok) state.book = await res.json();
     } catch (_) {}
+
+    loadPreferences();
+    applyFontScale();
+    document.body.classList.toggle('mode-night', state.nightMode);
 
     const tocDrawer = document.getElementById('toc-drawer');
     if (window.innerWidth <= 820 && tocDrawer) {
@@ -100,15 +127,18 @@
     document.getElementById('btn-font-dec')?.addEventListener('click', () => {
       state.fontScale = Math.max(0.8, +(state.fontScale - 0.1).toFixed(2));
       applyFontScale();
+      savePreferences();
     });
     document.getElementById('btn-font-inc')?.addEventListener('click', () => {
       state.fontScale = Math.min(1.4, +(state.fontScale + 0.1).toFixed(2));
       applyFontScale();
+      savePreferences();
     });
 
     document.getElementById('btn-night')?.addEventListener('click', () => {
       state.nightMode = !state.nightMode;
       document.body.classList.toggle('mode-night', state.nightMode);
+      savePreferences();
     });
 
     document.getElementById('btn-print')?.addEventListener('click', () => window.print());
