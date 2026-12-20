@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Tamás Evangéliuma</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#1b2229" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #141210;
+      --panel: #1b1815;
+      --panel-2: #24201c;
+      --paper: #faf6ee;
+      --ink: #221e1a;
+      --text: #f4efe6;
+      --muted: #9c9284;
+      --accent: #d4af6a;
+      --accent-dark: #9d6b3b;
+      --border: rgba(255, 255, 255, 0.1);
+      --danger: #d96b6b;
+      --ok: #6cc48c;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-book: 'Newsreader', Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 20px;
+      background: rgba(20, 18, 16, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-family: var(--font-book);
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .badge {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid rgba(212, 175, 106, 0.35);
+      border-radius: 999px;
+      padding: 3px 9px;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-family: var(--font-ui);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--accent);
+    }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #b57c45;
+      border-color: #b57c45;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(217, 107, 107, 0.35);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(217, 107, 107, 0.14);
+      border-color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      min-height: calc(100vh - 57px);
+    }
+
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 57px);
+      position: sticky;
+      top: 57px;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sidebar-title {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 11px;
+      font-size: 14px;
+      font-family: var(--font-ui);
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .textarea {
+      font-family: var(--font-ui);
+      line-height: 1.55;
+      min-height: 300px;
+      resize: vertical;
+    }
+
+    .chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chapter-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 9px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .chapter-item:hover { background: rgba(255, 255, 255, 0.07); }
+    .chapter-item.active {
+      background: rgba(212, 175, 106, 0.12);
+      border-color: rgba(212, 175, 106, 0.45);
+    }
+
+    .chapter-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .chapter-item-title {
+      font-size: 13.5px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chapter-item-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .main {
+      padding: 24px clamp(16px, 4vw, 40px) 60px;
+      max-width: 960px;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 120px 100px 1fr;
+      gap: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 4px 0 0;
+    }
+
+    .hint a { color: var(--accent); }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: rgba(212, 175, 106, 0.14);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .preview-pane {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-book);
+      font-size: 17px;
+      line-height: 1.7;
+      padding: 28px 32px;
+      border-radius: 8px;
+      min-height: 260px;
+    }
+
+    .preview-pane h2 { font-size: 1.45em; margin: 1.4em 0 0.5em; }
+    .preview-pane blockquote {
+      margin: 1.2em 0;
+      padding: 4px 0 4px 16px;
+      border-left: 3px solid var(--accent-dark);
+      font-style: italic;
+      color: #6c6258;
+    }
+    .preview-pane hr {
+      border: none;
+      text-align: center;
+      margin: 1.8em 0;
+    }
+    .preview-pane hr::after {
+      content: '✦  •  ✦';
+      color: var(--accent-dark);
+      letter-spacing: 0.2em;
+      font-size: 13px;
+    }
+    .preview-pane img {
+      max-width: 100%;
+      border-radius: 4px;
+      display: block;
+      margin: 1em auto;
+    }
+
+    .img-preview {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .img-preview img {
+      max-height: 110px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .status-bar {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .status-bar.ok { border-color: rgba(108, 196, 140, 0.5); color: var(--ok); }
+    .status-bar.err { border-color: rgba(217, 107, 107, 0.5); color: var(--danger); }
+    .hidden { display: none !important; }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .dirty-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-left: 6px;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        max-height: 300px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="./" class="brand">Tamás Evangéliuma</a>
+      <span class="badge">Admin</span>
+    </div>
+    <div class="topbar-right">
+      <a href="./" class="btn">← Olvasó</a>
+      <button type="button" id="btn-download-json" class="btn" title="Frissített book.json letöltése">↓ book.json</button>
+      <button type="button" id="btn-download-html" class="btn" title="Újragenerált index.html letöltése">↓ index.html</button>
+      <button type="button" id="btn-publish" class="btn btn-primary">↑ Közzététel GitHubra</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2 class="sidebar-title">Fejezetek (<span id="chapter-count">0</span>)</h2>
+        <button type="button" id="btn-new-chapter" class="btn btn-sm btn-primary">+ Új</button>
+      </div>
+      <input type="search" id="search-chapters" class="input" placeholder="Keresés…" />
+      <div id="chapter-list" class="chapter-list"></div>
+    </aside>
+
+    <main class="main">
+      <div id="status-bar" class="status-bar hidden" role="status" aria-live="polite"></div>
+
+      <section class="card">
+        <h2 class="card-title">GitHub kapcsolat (opcionális)</h2>
+        <div class="grid-3">
+          <div class="field">
+            <label for="gh-owner">Owner</label>
+            <input id="gh-owner" class="input" value="buceeman" />
+          </div>
+          <div class="field">
+            <label for="gh-branch">Branch</label>
+            <input id="gh-branch" class="input" value="main" />
+          </div>
+          <div class="field">
+            <label for="gh-repo">Repository</label>
+            <input id="gh-repo" class="input" value="tamas" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="gh-token">GitHub Personal Access Token (fine-grained, <em>Contents: Read &amp; Write</em>)</label>
+          <div class="row-actions">
+            <input id="gh-token" type="password" class="input" style="flex:1; min-width:220px;" placeholder="github_pat_…" autocomplete="off" />
+            <button type="button" id="btn-save-token" class="btn">Mentés böngészőbe</button>
+            <button type="button" id="btn-clear-token" class="btn btn-danger">Törlés</button>
+          </div>
+          <p class="hint">
+            A token csak a saját böngésződben (localStorage) tárolódik, soha nem kerül a repóba.
+            Token nélkül is szerkeszthetsz, majd letöltheted a frissített <code>book.json</code> és <code>index.html</code> fájlokat.
+          </p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="sidebar-header" style="margin-bottom:14px;">
+          <h2 class="card-title" style="margin:0;">
+            <span id="editor-heading">Új fejezet hozzáadása</span>
+            <span id="dirty-indicator" class="dirty-dot hidden" title="Nem közzétett módosítások"></span>
+          </h2>
+          <div class="row-actions">
+            <button type="button" id="btn-apply-chapter" class="btn btn-primary">Fejezet mentése a listába</button>
+            <button type="button" id="btn-delete-chapter" class="btn btn-danger hidden">Törlés</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="ch-kind">Típus</label>
+            <input id="ch-kind" class="input" value="Saying" placeholder="Saying" />
+          </div>
+          <div class="field">
+            <label for="ch-label">Szám / jelzés</label>
+            <input id="ch-label" class="input" placeholder="26" />
+          </div>
+          <div class="field">
+            <label for="ch-title">Fejezet címe</label>
+            <input id="ch-title" class="input" placeholder="Pl. A belső fény ereje" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ch-epigraph">Epigráf (opcionális — a Napi üzenetekbe is bekerül)</label>
+          <input id="ch-epigraph" class="input" placeholder="Rövid idézet a fejezet címe alá…" />
+        </div>
+
+        <div class="field">
+          <label for="ch-image">Illusztráció feltöltése (opcionális)</label>
+          <input id="ch-image" type="file" accept="image/jpeg,image/png,image/webp" class="input" />
+          <div id="img-preview" class="img-preview hidden"></div>
+        </div>
+
+        <div class="field">
+          <div class="sidebar-header">
+            <label for="ch-content" style="margin:0;">Tartalom (Markdown)</label>
+            <div class="tabs">
+              <button type="button" id="tab-edit" class="tab-btn active">Szerkesztés</button>
+              <button type="button" id="tab-preview" class="tab-btn">Előnézet</button>
+            </div>
+          </div>
+          <textarea id="ch-content" class="textarea" placeholder="Írd ide a fejezet szövegét Markdown formátumban…&#10;&#10;> *&quot;Jézus mondta: ...&quot;*&#10;&#10;## Alcím&#10;&#10;- Pont 1&#10;- Pont 2"></textarea>
+          <div id="preview-pane" class="preview-pane hidden"></div>
+          <p class="hint">Szószám: <strong id="word-count">0</strong> szó</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./admin.js"></script>
+</body>
+</html>

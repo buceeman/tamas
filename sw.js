@@ -1,5 +1,5 @@
 // Tamás Evangéliuma — Service Worker for Offline PWA Support
-const CACHE_VERSION = 'tamas-pwa-v2';
+const CACHE_VERSION = 'tamas-pwa-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -46,8 +46,16 @@ self.addEventListener('fetch', (event) => {
     url.origin === 'https://fonts.googleapis.com' ||
     url.origin === 'https://fonts.gstatic.com';
 
-  // Network-first for HTML navigations and book.json so updates appear promptly when online
-  if (request.mode === 'navigate' || (isSameOrigin && url.pathname.endsWith('/book.json'))) {
+  // Network-first for HTML navigations, book.json, index.html, and admin.js so updates appear promptly when online
+  const isNetworkFirst =
+    request.mode === 'navigate' ||
+    (isSameOrigin && (
+      url.pathname.endsWith('/book.json') ||
+      url.pathname.endsWith('/index.html') ||
+      url.pathname.endsWith('/admin.js')
+    ));
+
+  if (isNetworkFirst) {
     event.respondWith(
       fetch(request)
         .then((response) => {
