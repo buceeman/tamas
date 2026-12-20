@@ -186,11 +186,57 @@
       if (e.key === 'ArrowLeft') goToSection(state.sectionIdx - 1);
     });
 
-    // Restore from URL hash
+    // Restore from URL hash, or last read section when reopening the app
     const hash = location.hash.replace(/^#/, '');
     const sections = getSections();
-    const matchIdx = hash ? sections.findIndex((s) => s.id === hash) : 0;
+    let matchIdx = hash ? sections.findIndex((s) => s.id === hash) : -1;
+    if (matchIdx < 0 && !hash) {
+      try {
+        const saved = Number(localStorage.getItem('luminabook_last_section'));
+        if (Number.isInteger(saved) && saved >= 0 && saved < sections.length) {
+          matchIdx = saved;
+        }
+      } catch (_) {}
+    }
+    window.LuminaBook.onSectionChange((idx) => {
+      try {
+        localStorage.setItem('luminabook_last_section', String(idx));
+      } catch (_) {}
+    });
     goToSection(matchIdx >= 0 ? matchIdx : 0, false);
+
+    // Register Service Worker for offline PWA support
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Native install prompt button when supported
+    let deferredInstallPrompt = null;
+    let installBtn = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn) return;
+      installBtn = window.LuminaBook.registerToolbarButton({
+        label: '📲 Install',
+        title: 'Install as app',
+        onClick: async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice.catch(() => {});
+          deferredInstallPrompt = null;
+          installBtn?.remove();
+          installBtn = null;
+        }
+      });
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      installBtn?.remove();
+      installBtn = null;
+    });
   }
 
   init();
